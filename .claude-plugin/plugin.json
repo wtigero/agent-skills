@@ -6,6 +6,7 @@
     "./skills/engineering/council",
     "./skills/engineering/bug-hunter",
     "./skills/engineering/create-verifier",
+    "./skills/engineering/flowman",
     "./skills/writing/write-like-me"
   ]
 }

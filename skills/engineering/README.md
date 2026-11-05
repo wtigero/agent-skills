@@ -5,3 +5,4 @@
 - **[council](./council/SKILL.md)** - Get an independent, read-only review from Codex, Claude Code, or both.
 - **[bug-hunter](./bug-hunter/SKILL.md)** - Trace failures and test competing causes before choosing a fix.
 - **[create-verifier](./create-verifier/SKILL.md)** - Build and exercise a project verification guide for a fresh session.
+- **[flowman](./flowman/SKILL.md)** - Coordinate work with agent harnesses and report observed results.

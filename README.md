@@ -4,13 +4,14 @@ Practical skills for coding and writing.
 
 Thai: [README.th.md](./README.th.md)
 
-This repo stays small on purpose. It currently publishes six skills:
+This repo stays small on purpose. It currently publishes seven skills:
 
 - **[hold-your-horses](./skills/engineering/hold-your-horses/SKILL.md)** - slow down vague or risky development requests before touching code.
 - **[prove-it](./skills/engineering/prove-it/SKILL.md)** - do not claim work is done, fixed, tested, or safe without proof.
 - **[council](./skills/engineering/council/SKILL.md)** - get an independent, read-only review from Codex, Claude Code, or both.
 - **[bug-hunter](./skills/engineering/bug-hunter/SKILL.md)** - trace failures and test competing causes before choosing a fix.
 - **[create-verifier](./skills/engineering/create-verifier/SKILL.md)** - build and exercise a project-specific verification guide that a fresh session can follow.
+- **[flowman](./skills/engineering/flowman/SKILL.md)** - send work to another agent harness and follow its progress.
 - **[write-like-me](./skills/writing/write-like-me/SKILL.md)** - turn your ideas into articles and posts in your own voice, using plain words.
 
 This README is the public summary. The exact operating rules live in each
@@ -129,6 +130,10 @@ Codex/Pi/OpenCode, `.claude/skills/verify-project` for Claude Code, or
 `.kiro/skills/verify-project` for Kiro. Existing verifiers are inspected and
 proposed changes shown before overwrite. Generated references are relative to
 the project skill, so a fresh session does not need this conversation.
+
+## Flowman
+
+Use this to send a task to another agent harness, answer its questions, review approval requests, or watch its work. Specify the harness, model, and effort directly or map them to a task type. Flowman asks for missing model and effort choices using the options available in the harness, including choices for each type of work when needed. It uses computer control for IDEs and the CLI for CLI harnesses, checks the workspace and session, and reports what was sent, accepted, and verified. For Kiro, it uses the IDE through Codex's computer control tools.
 
 ## Write Like Me
 

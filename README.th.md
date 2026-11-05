@@ -4,13 +4,14 @@
 
 English: [README.md](./README.md)
 
-repo นี้ตั้งใจเริ่มเล็กก่อน ตอนนี้มีสกิลหกตัว:
+repo นี้ตั้งใจเริ่มเล็กก่อน ตอนนี้มีสกิลเจ็ดตัว:
 
 - **[hold-your-horses](./skills/engineering/hold-your-horses/SKILL.md)** - หยุดม้าท่านก่อนจะชนต้นไม้ เบรก agent ก่อนมันพุ่งใส่โค้ด ทั้งที่ยังไม่รู้ flow, data, contract, หรือ risk.
 - **[prove-it](./skills/engineering/prove-it/SKILL.md)** - หยุดคำว่า "เสร็จแล้ว" ถ้ายังไม่มีหลักฐานจริงมาวางบนโต๊ะ.
 - **[council](./skills/engineering/council/SKILL.md)** - ให้ฝ่ายค้านมาช่วยรีวิวแบบ read-only จะได้ไม่หลงเชื่อโมเดลที่กำลังอวยงานตัวเอง.
 - **[bug-hunter](./skills/engineering/bug-hunter/SKILL.md)** - ไล่บั๊กจนเจอต้นเหตุ พร้อมหลักฐาน ไม่เดาแล้วแก้ส่งๆ.
 - **[create-verifier](./skills/engineering/create-verifier/SKILL.md)** - สร้างคู่มือ verify-project จาก harness ของ repo ให้ session ใหม่รันต่อได้จริง พร้อมหลักฐานและ cleanup.
+- **[flowman](./skills/engineering/flowman/SKILL.md)** - ส่งงานให้ agent harness และติดตามผล.
 - **[write-like-me](./skills/writing/write-like-me/SKILL.md)** - เรียบเรียงความคิดเป็นบทความหรือโพสต์ ใช้คำง่ายและรักษาเสียงของเรา.
 
 ไฟล์นี้เป็น summary เอาไว้อ่านภาพรวมและรสชาติพอ. กติกาจริงที่ agent ต้องทำตาม
@@ -125,6 +126,15 @@ Find the cause. Bring the evidence.
 `.claude/skills/verify-project` สำหรับ Claude หรือ `.kiro/skills/verify-project`
 สำหรับ Kiro. ถ้ามี verifier เดิม ให้อ่านและเสนอส่วนแก้ไขก่อนเขียนทับ.
 references อยู่กับ project skill เพื่อให้ session ใหม่ใช้ได้โดยไม่ต้องมีประวัติสนทนานี้.
+
+## Flowman
+
+ใช้ส่งงานให้ agent harness ทั้งแบบ IDE และ CLI ตอบคำถาม ตรวจคำขอ approval หรือเฝ้าจนงานจบ.
+ระบุ harness, model และ effort ตรงๆ หรือจับคู่ค่ากับประเภทงานได้. ถ้ายังไม่ได้ระบุ
+สกิลจะตรวจตัวเลือกใน harness แล้วถาม รวมถึงถามแยกตามประเภทงานเมื่อจำเป็น. สกิลใช้ computer control
+กับ IDE และใช้ CLI กับ CLI harness พร้อมตรวจ workspace และ session ก่อนส่ง.
+สกิลทำงานตามขอบเขตที่ผู้ใช้อนุญาต และแยกสถานะส่งงาน รับงาน และตรวจผลในรายงาน.
+สำหรับ Kiro จะใช้ IDE ผ่านเครื่องมือควบคุม UI ของ Codex.
 
 ## Write Like Me
 
