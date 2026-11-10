@@ -24,7 +24,7 @@ BASH = os.environ.get("BASH_EXE") or (
 class BundleTests(unittest.TestCase):
     def test_public_metadata_and_references(self):
         skills = SKILLS.manifest_skills(REPO)
-        self.assertEqual(len(skills), 7)
+        self.assertEqual(len(skills), 8)
         for name, relative, source in skills:
             with self.subTest(skill=name):
                 text = (source / "SKILL.md").read_text(encoding="utf-8")
@@ -58,7 +58,7 @@ class BundleTests(unittest.TestCase):
         paths = subprocess.run([BASH, (REPO / "scripts/published-skill-dirs.sh").as_posix()],
                                text=True, capture_output=True)
         self.assertEqual(paths.returncode, 0, paths.stderr)
-        self.assertEqual(len(paths.stdout.splitlines()), 7)
+        self.assertEqual(len(paths.stdout.splitlines()), 8)
         self.assertTrue(all(p.startswith("/") for p in paths.stdout.splitlines()))
 
     def test_missing_python_preflight(self):
@@ -115,11 +115,11 @@ class InstallerTests(unittest.TestCase):
                 result = self.run_install(runtime, "--copy")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 dest = self.home / runtime / {"agent": ".agents", "codex": ".codex", "claude": ".claude", "kiro": ".kiro"}[runtime] / "skills"
-                self.assertEqual(len(list(dest.iterdir())), 7)
+                self.assertEqual(len(list(dest.iterdir())), 8)
                 before = {p: p.stat().st_mtime_ns for p in dest.rglob("*")}
                 result = self.run_install(runtime, "--copy")
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout.count("unchanged "), 7)
+                self.assertEqual(result.stdout.count("unchanged "), 8)
                 self.assertEqual(before, {p: p.stat().st_mtime_ns for p in dest.rglob("*")})
 
     def test_real_symlinks_and_repeat(self):
@@ -153,7 +153,7 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(before, {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in before})
                 result = self.run_install(first, "--copy")
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout.count("unchanged "), 7)
+                self.assertEqual(result.stdout.count("unchanged "), 8)
 
     def test_commented_yaml_names_cannot_hide_alias_conflicts(self):
         old = self.home / ".pi/agent/skills/alias"
@@ -381,7 +381,7 @@ class InstallerTests(unittest.TestCase):
         self.env["CODEX_HOME"] = str(override)
         result = self.run_install("codex", "--copy")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(list((override / "skills").iterdir())), 7)
+        self.assertEqual(len(list((override / "skills").iterdir())), 8)
         self.assertFalse(self.destination("codex").exists())
 
 

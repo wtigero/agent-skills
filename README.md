@@ -4,11 +4,12 @@ Practical skills for coding and writing.
 
 Thai: [README.th.md](./README.th.md)
 
-This repo stays small on purpose. It currently publishes seven skills:
+This repo stays small on purpose. It currently publishes eight skills:
 
 - **[hold-your-horses](./skills/engineering/hold-your-horses/SKILL.md)** - slow down vague or risky development requests before touching code.
 - **[prove-it](./skills/engineering/prove-it/SKILL.md)** - do not claim work is done, fixed, tested, or safe without proof.
 - **[council](./skills/engineering/council/SKILL.md)** - get an independent, read-only review from Codex, Claude Code, or both.
+- **[hard-look](./skills/engineering/hard-look/SKILL.md)** - review a diff against project rules, existing code, and contracts.
 - **[bug-hunter](./skills/engineering/bug-hunter/SKILL.md)** - trace failures and test competing causes before choosing a fix.
 - **[create-verifier](./skills/engineering/create-verifier/SKILL.md)** - build and exercise a project-specific verification guide that a fresh session can follow.
 - **[flowman](./skills/engineering/flowman/SKILL.md)** - send work to another agent harness and follow its progress.
