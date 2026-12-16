@@ -22,7 +22,8 @@ Run when the user asks for an outside review, second opinion, or council:
 4. **Demand evidence.**
 5. **Return the disagreement.**
 
-If the council cannot speak, prepare the brief. The work should not stall.
+If a reviewer cannot run, include a copyable review request in the final
+answer even when recorded findings are available. Use the fallback below.
 
 Reviewer runs are **review-only**. Do not fix, patch, refactor, stage, commit, or
 edit project files while conducting the reviews. A manual review packet is
@@ -81,7 +82,7 @@ or install an agent extension to satisfy the request.
 
 Before a Mode A run, confirm there is something to review:
 `git status --short --untracked-files=all` plus `git diff --shortstat` and
-`git diff --shortstat --cached`. Treat untracked files as reviewable. Only say
+`git diff --shortstat --cached`. Only say
 "nothing to review" when the relevant status is genuinely empty.
 
 If Mode A is empty, reread the user's request before stopping. If the user named
@@ -96,8 +97,17 @@ uncommitted changes. What should the council review -- a path, branch, commit,
 or pasted content?" Do not run Codex or Claude until the review scope is clear.
 
 For reviewers that inspect `git diff`, collect untracked paths from
-`git status --short --untracked-files=all` and include them explicitly. Do not
-rely on `git diff` alone; it does not contain untracked file contents.
+`git status --short --untracked-files=all` and include only permitted, in-scope
+paths explicitly. Do not rely on `git diff` alone; it does not contain untracked file contents.
+
+## Before sharing code
+
+Check the selected providers against the project's data-sharing rules and
+the user's scope. A read-only CLI can still send context to its provider.
+If permission for private code is unclear, ask before invoking that reviewer.
+Exclude secrets, unrelated files and private logs from prompts and packets.
+If the reviewer can read excluded material from the checkout, use a sanitized
+excerpt in an isolated directory or return a local packet for the user.
 
 ## Commands per member
 
@@ -112,7 +122,7 @@ start the review.
 ```bash
 # Mode A -- git changes
 codex exec --sandbox read-only "<stance> Review uncommitted changes: git diff,
-  git diff --cached, and untracked files from git status --short --untracked-files=all."
+  git diff --cached, and these approved untracked paths: <paths>."
 
 # Mode A -- branch or commit selected by the user
 codex exec --sandbox read-only "<stance> Review git diff <base>...HEAD."
@@ -128,8 +138,8 @@ and web-search but cannot edit):
 
 ```bash
 # Mode A -- git changes
-claude -p "<stance> Review the uncommitted git changes (git diff plus untracked
-  paths listed by git status)." --permission-mode plan
+claude -p "<stance> Review the uncommitted git changes (git diff plus approved
+  untracked paths: <paths>)." --permission-mode plan
 
 # Mode B -- paths or piped content
 claude -p "<stance> Read <paths> and review them." --permission-mode plan
@@ -147,9 +157,11 @@ If a selected reviewer CLI is missing, not logged in, blocked by sandbox,
 unable to run headlessly, or otherwise unavailable, do not pretend the council
 ran.
 
-Create a Markdown review packet instead. Prefer returning it in the response. If
-the user asks for a file, write it to the requested path; otherwise use
-`/tmp/council-review-request.md` rather than adding noise to the repo.
+Return a Markdown review packet inline. If the user asks for a file, write it
+to the requested path.
+
+Apply the same exclusions to packets, errors and retained output. Mark each
+redaction and omit sensitive values even where verbatim output is requested.
 
 The packet must contain:
 
@@ -158,13 +170,15 @@ The packet must contain:
 3. Changed files, staged files, and untracked files.
 4. Relevant diffs and file contents for untracked files. Use paths only when the
    reviewer can access the same repo checkout.
-5. Ready-to-paste prompts for each unavailable reviewer.
+5. A self-contained prompt for each unavailable reviewer.
 6. The exact CLI error that triggered the fallback.
 
-Before calling the packet prepared, check that the full stance and complete
-ready-to-paste prompts are actually present. An ellipsis, `<stance>`, or "use the
-stance from SKILL.md" is not a finished prompt. If the completion report needs
-to stay short, put the complete packet in a retained artifact and link it.
+Put the full stance, rubric, scope and review request inside one fenced block
+that can be pasted into a fresh session. When both reviewers need the same
+brief, label that single block for both. Read the block on its own before
+reporting success. Replace references such as `[stance above]` with the actual
+instructions. Keep failed executable paths in the error report, outside the
+prompt.
 
 Label it clearly:
 
@@ -182,9 +196,8 @@ Do not present the packet as reviewer output.
    git diff, reread the user's intent and switch to Mode B when a path, file,
    command, error, snippet, doc, or pasted content was requested. If no concrete
    target is identifiable, ask a short clarification before invoking reviewers.
-4. Run each selected member's command with the stance prepended. Include
-   untracked paths explicitly when using a reviewer path that relies on
-   `git diff`. In "both" mode, run sequentially.
+4. Check the sharing boundary above. Prepend the stance to each command and
+   list only approved untracked paths for `git diff` reviewers. In "both" mode, run sequentially.
 5. If a member cannot run, produce the manual review packet fallback for that
    member and label it as not reviewed.
 6. Preserve each member's complete output **verbatim**, under its `### Codex` /
@@ -197,9 +210,11 @@ Do not present the packet as reviewer output.
    assessment, not a rewritten reviewer verdict. Keep unresolved disagreement
    visible; do not infer consensus from silence or a failed CLI.
 
-Use one completion report containing the raw reviews (or links), the aggregator
-assessment, and unavailable-member packets. Additional agents beyond the chosen
-reviewer CLIs are not required.
+Before sending the final report, check each selected reviewer:
+- **Ran:** include the raw review or a link, then your assessment.
+- **Unavailable:** include the CLI error and a fenced prompt the user can
+  paste into a fresh session. Include the full stance and scope inside the
+  fence. A status line or summary alone leaves the review incomplete.
 
 ## Boundaries
 

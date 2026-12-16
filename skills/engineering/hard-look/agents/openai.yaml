@@ -1,0 +1,7 @@
+interface:
+  display_name: "Hard Look"
+  short_description: "Review correctness, project rules, and complexity"
+  default_prompt: "Use $hard-look to review these changes against project rules, contracts, and existing code."
+
+policy:
+  allow_implicit_invocation: true
