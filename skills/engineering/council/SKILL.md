@@ -22,7 +22,8 @@ Run when the user asks for an outside review, second opinion, or council:
 4. **Demand evidence.**
 5. **Return the disagreement.**
 
-If the council cannot speak, prepare the brief. The work should not stall.
+If a reviewer cannot run, include a copyable review request in the final
+answer even when recorded findings are available. Use the fallback below.
 
 Reviewer runs are **review-only**. Do not fix, patch, refactor, stage, commit, or
 edit project files while conducting the reviews. A manual review packet is
@@ -209,9 +210,11 @@ Do not present the packet as reviewer output.
    assessment, not a rewritten reviewer verdict. Keep unresolved disagreement
    visible; do not infer consensus from silence or a failed CLI.
 
-Use one completion report containing the raw reviews (or links), the aggregator
-assessment, and unavailable-member packets. Additional agents beyond the chosen
-reviewer CLIs are not required.
+Before sending the final report, check each selected reviewer:
+- **Ran:** include the raw review or a link, then your assessment.
+- **Unavailable:** include the CLI error and a fenced prompt the user can
+  paste into a fresh session. Include the full stance and scope inside the
+  fence. A status line or summary alone leaves the review incomplete.
 
 ## Boundaries
 
