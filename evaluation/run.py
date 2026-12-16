@@ -182,7 +182,11 @@ def environment(runtime, home, original_home, openai_subscription=False, timeout
     # of auth files are made. Optional subscription reuse passes access only in
     # child env, through the runtime's native provider; never a refresh token.
     env["CODEX_HOME"] = os.environ.get("CODEX_HOME", str(original_home / ".codex"))
-    env["CLAUDE_CONFIG_DIR"] = os.environ.get("CLAUDE_CONFIG_DIR", str(original_home / ".claude"))
+    if runtime == "claude" and sys.platform == "darwin":
+        # macOS Claude loses the default login if HOME changes or CLAUDE_CONFIG_DIR is set explicitly.
+        env["HOME"] = str(original_home)
+    else:
+        env.setdefault("CLAUDE_CONFIG_DIR", str(original_home / ".claude"))
     if runtime == "codex" and os.name == "nt":
         # Native sandbox credentials/profile belong to the real Windows user.
         env["USERPROFILE"] = str(original_home)

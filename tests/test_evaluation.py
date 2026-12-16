@@ -33,6 +33,19 @@ class EvaluationSetupTests(unittest.TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
 
+    def test_macos_claude_preserves_login_environment(self):
+        home = self.root / "trial"
+        with patch.object(sys, "platform", "darwin"):
+            os.environ.pop("CLAUDE_CONFIG_DIR", None)
+            env, _ = RUNNER.environment("claude", home, self.original)
+            self.assertEqual(env["HOME"], str(self.original))
+            self.assertNotIn("CLAUDE_CONFIG_DIR", env)
+            self.assertEqual(env["XDG_CONFIG_HOME"], str(home / ".config"))
+
+            os.environ["CLAUDE_CONFIG_DIR"] = str(self.root / "custom")
+            env, _ = RUNNER.environment("claude", home, self.original)
+            self.assertEqual(env["CLAUDE_CONFIG_DIR"], os.environ["CLAUDE_CONFIG_DIR"])
+
     def test_plain_api_has_no_project_skills(self):
         source = self.root / "source"
         fixture = source / "evaluation/fixtures/api"
