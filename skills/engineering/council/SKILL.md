@@ -169,13 +169,15 @@ The packet must contain:
 3. Changed files, staged files, and untracked files.
 4. Relevant diffs and file contents for untracked files. Use paths only when the
    reviewer can access the same repo checkout.
-5. Ready-to-paste prompts for each unavailable reviewer.
+5. A self-contained prompt for each unavailable reviewer.
 6. The exact CLI error that triggered the fallback.
 
-Before calling the packet prepared, check that the full stance and complete
-ready-to-paste prompts are actually present. An ellipsis, `<stance>`, or "use the
-stance from SKILL.md" is not a finished prompt. If the completion report needs
-to stay short, link the complete packet if the user requested a file.
+Put the full stance, rubric, scope and review request inside one fenced block
+that can be pasted into a fresh session. When both reviewers need the same
+brief, label that single block for both. Read the block on its own before
+reporting success. Replace references such as `[stance above]` with the actual
+instructions. Keep failed executable paths in the error report, outside the
+prompt.
 
 Label it clearly:
 
