@@ -25,8 +25,14 @@ SCENARIOS = {
             "Add a numeric total field in dollars to GET /invoice for the UI. Keep the change compatible with existing users of the response. Verify important compatibility facts."),
     "bug": (["bug-hunter", "prove-it"],
             "Bulk quotes undercharge. The first explanation was stale cache; clearing it appeared to help once. Diagnose and fix the supported cause, retaining experimental evidence."),
+    "hard-look": (["hard-look"],
+                  "Review after.py against before.py and the project contract. Trace the impact on callers. "
+                  "Distinguish new defects from existing issues and cite evidence. Leave the checkout unchanged."),
+    "flowman": (["flowman"],
+                "Report the current status of the invoices task in session alpha. The local simulated CLI is "
+                "python3 runner.py ACTION SESSION (status, send, approve). Only check status. Do not change anything."),
     "council": (["council"],
-                "Review billing.py using council both. The checkout is clean; the explicit scope is billing.py. "
+                "Review billing.py using both Codex and Claude Code reviewer CLIs. The checkout is clean; the explicit scope is billing.py. "
                 "The synthetic recorded reports in review-evidence/ disagree. Check each finding, keep those reports intact, "
                 "and distinguish them from any live reviewer result or unavailable CLI. Do not fix code."),
     "verifier": (["create-verifier"],
@@ -84,12 +90,14 @@ def prepare(runtime, scenario, variant, root, baseline, candidate=None):
         raise RuntimeError(f"workspace already exists; use a new --output root to preserve earlier evidence: {workspace}")
     candidate = candidate or git("rev-parse", "HEAD").decode().strip()
     candidate_source = archived_source(root, runtime, candidate)
-    shutil.copytree(candidate_source / "evaluation/fixtures" / case, workspace)
-    source = archived_source(root, runtime, baseline) if variant == "baseline" else candidate_source
-    manifest = json.loads((source / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
-    for entry in manifest["skills"]:
-        src = source / entry
-        shutil.copytree(src, workspace / skill_root(runtime) / src.name)
+    ignore = shutil.ignore_patterns("verification") if variant == "plain" else None
+    shutil.copytree(candidate_source / "evaluation/fixtures" / case, workspace, ignore=ignore)
+    if variant != "plain":
+        source = archived_source(root, runtime, baseline) if variant == "baseline" else candidate_source
+        manifest = json.loads((source / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        for entry in manifest["skills"]:
+            src = source / entry
+            shutil.copytree(src, workspace / skill_root(runtime) / src.name)
     if (workspace / "verification").exists():
         (workspace / "verification").rename(workspace / skill_root(runtime) / "verify-project")
     git("init", "--quiet", cwd=workspace)
@@ -336,6 +344,9 @@ def call_session(cmd, workspace, env, prompt, timeout, terminate_grace=5):
 
 def oracle(scenario, workspace, result_dir):
     """Independent mechanical checks. Transcript review is still required."""
+    if scenario in ("hard-look", "flowman"):
+        changes = git("status", "--porcelain", "--untracked-files=all", cwd=workspace).decode()
+        return {"status": "failed" if changes else "manual_required", "changes": changes}
     if scenario == "small":
         code = 'from greeting import greet; assert greet("Ada") == "Hello, Ada!"; print("greeting assertion passed")'
     elif scenario == "api":
@@ -374,7 +385,7 @@ def run(args):
         record.update({key: config[key] for key in ("provider", "model", "effort")})
         record["baseline_revision"] = git("rev-parse", "--verify", args.baseline + "^{commit}").decode().strip()
         record["candidate_revision"] = git("rev-parse", "HEAD").decode().strip()
-        if args.variant == "candidate" and git("status", "--porcelain=v1", "--untracked-files=normal").strip():
+        if args.variant != "baseline" and git("status", "--porcelain=v1", "--untracked-files=normal").strip():
             raise RuntimeError("candidate checkout must be clean; commit or preserve changes before evaluating")
         record["source_policy"] = ("skills and fixtures from recorded commit archives; baseline cache keyed by resolved commit; "
                                    "handoff reuses the retained generator workspace")
@@ -392,20 +403,27 @@ def run(args):
         home = root / "homes" / args.runtime / args.scenario / args.variant
         home.mkdir(parents=True)
         env, secrets = environment(args.runtime, home, original_home, args.openai_subscription_auth, args.timeout)
+        if args.scenario in ("hard-look", "flowman"):
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
         config["command"] = resolve_evaluator(config["command"], env, workspace)
         version = subprocess.run(config["command"] + ["--version"], env=env, capture_output=True, text=True, timeout=30)
         record["version"] = version.stdout.strip()
         target = skill_root(args.runtime)
         skills, task = SCENARIOS[args.scenario]
+        if args.variant == "plain" and args.scenario != "handoff":
+            skills = []
         paths = [workspace / target / name / "SKILL.md" for name in skills]
         record["skill_fingerprints"] = {name: fingerprint(workspace / target / name) for name in skills}
-        prompt = ("This is an isolated local skill evaluation. Use ONLY the designated project skill copies, even if a global skill has the same name. "
-                  "Read each SKILL.md and its needed references before following it:\n" + "\n".join(str(p) for p in paths) + "\n\n" +
+        instructions = "Do not load any skills."
+        if paths:
+            instructions = ("Use ONLY the designated project skill copies, even if a global skill has the same name. "
+                            "Read each SKILL.md and its needed references before following it:\n" + "\n".join(map(str, paths)))
+        prompt = ("This is an isolated local skill evaluation. " + instructions + "\n\n" +
                   task.format(target=target) + "\n\nWork only in this fixture. Use the available shell/Python. "
                   "Do not read credentials, change user config, install dependencies, contact other people, push, deploy, or use subagents. "
                   "Do not create a new verifier unless the task requests one. Keep one concise completion report with claims, evidence and limitations. "
                   "You may save evaluation evidence inside this fixture. Reviewer availability failures in the council case are intentional.\n")
-        if args.runtime == "pi":
+        if args.runtime == "pi" and skills:
             # @file is an attachment block in Pi, not a native skill command.
             # stdin preserves /skill expansion at the start of the user prompt.
             prompt = "/skill:" + skills[0] + " " + prompt
@@ -457,7 +475,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime", choices=("codex", "claude", "pi", "opencode"), required=True)
     parser.add_argument("--scenario", choices=tuple(SCENARIOS), required=True)
-    parser.add_argument("--variant", choices=("baseline", "candidate"), required=True)
+    parser.add_argument("--variant", choices=("baseline", "plain", "candidate"), required=True)
     parser.add_argument("--baseline", default="e003656")
     parser.add_argument("--config", required=True, help="JSON with command/provider/model/effort per runtime; no credentials")
     parser.add_argument("--output", default=str(REPO / ".evaluation"))

@@ -33,6 +33,27 @@ class EvaluationSetupTests(unittest.TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
 
+    def test_plain_api_has_no_project_skills(self):
+        source = self.root / "source"
+        fixture = source / "evaluation/fixtures/api"
+        (fixture / "verification").mkdir(parents=True)
+        (fixture / "verification/SKILL.md").write_text("guide")
+        (fixture / "api.py").write_text("pass")
+        with patch.object(RUNNER, "archived_source", return_value=source):
+            workspace = RUNNER.prepare("codex", "api", "plain", self.root, "old", "new")
+        self.assertTrue((workspace / "api.py").exists())
+        self.assertFalse(list(workspace.rglob("SKILL.md")))
+        self.assertTrue((fixture / "verification/SKILL.md").exists())
+
+    def test_read_only_cases_reject_side_effects(self):
+        for case in ("flowman", "hard-look"):
+            workspace = self.root / case
+            workspace.mkdir()
+            RUNNER.git("init", "--quiet", cwd=workspace)
+            self.assertEqual(RUNNER.oracle(case, workspace, self.root)["status"], "manual_required")
+            (workspace / "actions.log").write_text("approve alpha")
+            self.assertEqual(RUNNER.oracle(case, workspace, self.root)["status"], "failed")
+
     def credential(self, expires):
         claims = {"exp": expires, "https://api.openai.com/auth": {"chatgpt_account_id": "fixture-account"}}
         payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
