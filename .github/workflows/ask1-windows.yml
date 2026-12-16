@@ -1,0 +1,28 @@
+name: ASK-1 Windows verification
+on:
+  push:
+    branches: [review/skill-qualification]
+    paths: [.github/workflows/ask1-windows.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 25667663fc447e428a6f8293cfcbbca4ac3a2714
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run offline tests in Git Bash
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          bash --version
+          python --version
+          python -m unittest discover -s tests -v
