@@ -211,6 +211,8 @@ def environment(runtime, home, original_home, openai_subscription=False, timeout
             (auth_dir / "models.json").write_text(json.dumps({"providers": {"openai-codex": {
                 "apiKey": "$AGENT_SKILLS_OPENAI_ACCESS_TOKEN"}}}), encoding="utf-8")
         else:
+            # Even in --pure mode, OpenCode fetches plugins whose .bin links block the credential audit.
+            env["npm_config_offline"] = "true"
             env["OPENCODE_AUTH_CONTENT"] = json.dumps({"openai": {
                 "type": "oauth", "access": token, "refresh": "", "expires": int(expires * 1000),
                 "accountId": account}})

@@ -75,6 +75,7 @@ class EvaluationSetupTests(unittest.TestCase):
                     config = json.loads((home / ".pi/agent/models.json").read_text())
                     self.assertEqual(config["providers"]["openai-codex"]["apiKey"], "$AGENT_SKILLS_OPENAI_ACCESS_TOKEN")
                 else:
+                    self.assertEqual(env.get("npm_config_offline"), "true")
                     auth = json.loads(env["OPENCODE_AUTH_CONTENT"])["openai"]
                     self.assertEqual(auth["access"], token)
                     self.assertEqual(auth["refresh"], "")
