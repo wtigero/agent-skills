@@ -42,6 +42,12 @@ Read payloads, registrations, and serializers. Check HTTP routes, fields,
 statuses, and errors, TCP message IDs and replies, Kafka topics and keys, and
 OpenAPI schemas, operation IDs, and generated clients.
 
+For each disputed behavior, choose an input that distinguishes the competing
+interpretations. Derive the expected result from the contract first, then run
+or trace that input through both versions. If both give the same wrong result,
+label it pre-existing. Report a regression only when the change introduces or
+worsens the failure.
+
 Compare at least two independent examples from before the diff with the same
 responsibility in the same layer. Require agreement before calling it a team
 pattern. Check for counterexamples and narrower rules.
