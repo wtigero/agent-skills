@@ -258,6 +258,7 @@ conflict, backup และการรักษาของเดิม โด�
 ทดสอบพฤติกรรมเทียบ baseline `e003656` กับ candidate ใน session ใหม่บน Codex,
 Claude, Pi และ OpenCode ส่วน Kiro ตรวจแพ็กเกจและตัวติดตั้งเท่านั้น.
 ดู [กรณีทดสอบและ runner](evaluation/README.md) กับ [รายงานผล](docs/qualification.md).
+ดู[ผลทดลองเดือนธันวาคม](docs/engineering-trials.md) เพื่อเปรียบเทียบงานเดียวกันเมื่อใช้และไม่ใช้ Skill
 auth ขาด รันล้มเหลว หรือยังไม่ทดสอบ ต้องคง gate ตามจริง. เผยแพร่ได้เมื่อ
 deterministic ผ่านและพฤติกรรมครบทั้งสี่ runtime. ผลยืนยันเฉพาะกรณีที่ทดลอง
 ไม่ใช้จัดอันดับเครื่องมือที่ใช้คนละโมเดล.

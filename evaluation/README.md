@@ -1,5 +1,7 @@
 # Behavioral qualification
 
+See the [December engineering trials](../docs/engineering-trials.md) for paired runs, follow-up fixes and remaining release checks.
+
 This is an **opt-in live evaluation**, separate from the manual offline tests. It uses
 configured provider accounts and consumes their normal quota. Do not add it to
 CI, supply credentials in the config, or introduce a new paid provider. Use the

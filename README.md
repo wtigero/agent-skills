@@ -266,7 +266,9 @@ It makes no provider calls.
 Behavioral qualification compares baseline `e003656` with the candidate in fresh
 Codex, Claude, Pi and OpenCode sessions; Kiro is packaging-only. The scenarios,
 runner and acceptance rubric are in [evaluation](evaluation/README.md), with
-results in [the qualification report](docs/qualification.md). Missing auth,
+results in [the qualification report](docs/qualification.md). See also the
+[December engineering trials](docs/engineering-trials.md) for comparisons with plain runs.
+Missing auth,
 failed runs and untested scope remain explicit gates. Publishing requires the
 deterministic checks and all four behavioral runtime gates to pass. Results
 support the cases exercised, not a ranking of tools using different models.
